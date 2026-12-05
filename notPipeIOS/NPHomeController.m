@@ -87,7 +87,7 @@ static NSString *NPHomeVideoID(NSString *text) {
     _messageLabel.hidden = YES;
     [self.view addSubview:_messageLabel];
 
-    _activity = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleWhite];
+    _activity = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleGray];
     _activity.frame = CGRectMake((width - 32.0) / 2.0, height * 0.28, 32, 32);
     _activity.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleRightMargin;
     _activity.hidden = YES;
