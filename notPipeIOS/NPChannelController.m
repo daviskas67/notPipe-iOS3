@@ -24,18 +24,19 @@ static UIColor *NPChannelRGB(CGFloat r, CGFloat g, CGFloat b) {
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.title = @"Channel";
-    self.view.backgroundColor = NPChannelRGB(27, 30, 33);
+    self.view.backgroundColor = [UIColor whiteColor];
     self.navigationController.navigationBar.barStyle = UIBarStyleBlack;
+    self.navigationController.navigationBar.tintColor = [UIColor blackColor];
 
     _tableView = [[UITableView alloc] initWithFrame:self.view.bounds style:UITableViewStylePlain];
     _tableView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-    _tableView.backgroundColor = NPChannelRGB(27, 30, 33);
-    _tableView.separatorColor = NPChannelRGB(57, 61, 64);
+    _tableView.backgroundColor = [UIColor whiteColor];
+    _tableView.separatorColor = NPChannelRGB(215, 215, 215);
     _tableView.delegate = self;
     _tableView.dataSource = self;
     [self.view addSubview:_tableView];
 
-    _activity = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleWhite];
+    _activity = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleGray];
     _activity.center = CGPointMake(self.view.bounds.size.width / 2.0, 40.0);
     _activity.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleRightMargin;
     [_activity startAnimating];
@@ -75,7 +76,7 @@ static UIColor *NPChannelRGB(CGFloat r, CGFloat g, CGFloat b) {
 - (void)buildHeader {
     CGFloat width = _tableView.bounds.size.width;
     UIView *header = [[UIView alloc] initWithFrame:CGRectMake(0, 0, width, 188)];
-    header.backgroundColor = NPChannelRGB(27, 30, 33);
+    header.backgroundColor = [UIColor whiteColor];
 
     NPAsyncImageView *banner = [[NPAsyncImageView alloc] initWithFrame:CGRectMake(0, 0, width, 86)];
     banner.autoresizingMask = UIViewAutoresizingFlexibleWidth;
@@ -89,7 +90,7 @@ static UIColor *NPChannelRGB(CGFloat r, CGFloat g, CGFloat b) {
     avatar.contentMode = UIViewContentModeScaleAspectFill;
     avatar.clipsToBounds = YES;
     avatar.layer.borderWidth = 2.0;
-    avatar.layer.borderColor = [[UIColor whiteColor] CGColor];
+    avatar.layer.borderColor = [[UIColor colorWithWhite:0.86 alpha:1.0] CGColor];
     [avatar setImageURL:[_channel objectForKey:@"thumbnail"]];
     [header addSubview:avatar];
     [avatar release];
@@ -97,7 +98,7 @@ static UIColor *NPChannelRGB(CGFloat r, CGFloat g, CGFloat b) {
     UILabel *name = [[UILabel alloc] initWithFrame:CGRectMake(84, 92, width - 98, 25)];
     name.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     name.backgroundColor = [UIColor clearColor];
-    name.textColor = [UIColor whiteColor];
+    name.textColor = [UIColor blackColor];
     name.font = [UIFont boldSystemFontOfSize:17.0];
     name.text = [_channel objectForKey:@"title"];
     [header addSubview:name];
@@ -106,7 +107,7 @@ static UIColor *NPChannelRGB(CGFloat r, CGFloat g, CGFloat b) {
     UILabel *subscribers = [[UILabel alloc] initWithFrame:CGRectMake(84, 118, width - 98, 18)];
     subscribers.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     subscribers.backgroundColor = [UIColor clearColor];
-    subscribers.textColor = NPChannelRGB(171, 176, 180);
+    subscribers.textColor = NPChannelRGB(105, 105, 105);
     subscribers.font = [UIFont systemFontOfSize:12.0];
     NSString *count = [_channel objectForKey:@"subscribers"];
     subscribers.text = ([count length] > 0 ? [NSString stringWithFormat:@"%@ subscribers", count] : @"");
@@ -116,7 +117,7 @@ static UIColor *NPChannelRGB(CGFloat r, CGFloat g, CGFloat b) {
     UILabel *description = [[UILabel alloc] initWithFrame:CGRectMake(14, 145, width - 28, 38)];
     description.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     description.backgroundColor = [UIColor clearColor];
-    description.textColor = NPChannelRGB(182, 186, 190);
+    description.textColor = NPChannelRGB(85, 85, 85);
     description.font = [UIFont systemFontOfSize:11.0];
     description.numberOfLines = 2;
     description.text = [_channel objectForKey:@"description"];
