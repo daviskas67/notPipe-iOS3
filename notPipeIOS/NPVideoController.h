@@ -22,6 +22,7 @@
     NSString *_pendingQuality;
     NSString *_pendingCodec;
     UIViewController *_playbackController;
+    MPMoviePlayerController *_movieController;
     NSURLConnection *_downloadConnection;
     NSFileHandle *_downloadFileHandle;
     NSString *_downloadPath;
