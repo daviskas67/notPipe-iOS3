@@ -334,7 +334,12 @@ static NSArray *NPParseYt2009VideoCells(NSString *html, NSString *base) {
             _ytapi = [[NSArray alloc] initWithObjects:@"http://45.132.96.44:2823", nil];
         }
         _instancesURL = [[defaults stringForKey:@"np_instances_url"] retain];
-        if (_instancesURL == nil) _instancesURL = [@"http://85.113.51.159/notPipe.json" retain];
+        if (_instancesURL == nil || [_instancesURL isEqualToString:@"http://144.31.189.129/notPipe.json"]) {
+            [_instancesURL release];
+            _instancesURL = [@"http://85.113.51.159/notPipe.json" retain];
+            [defaults setObject:_instancesURL forKey:@"np_instances_url"];
+            [defaults synchronize];
+        }
         _preferredQuality = [[defaults stringForKey:@"np_quality"] retain];
         if (_preferredQuality == nil) _preferredQuality = [@"360" retain];
     }
