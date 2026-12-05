@@ -466,7 +466,7 @@ static NSString *NPVideoURL(NSString *videoID) {
     _pendingQuality = [quality copy];
     _pendingCodec = [@"" copy];
     _downloadStarted = YES;
-    [_playbackLabel setText:@"Resolving download URL…"];
+    [_playbackLabel setTitle:@"Resolving download URL…" forState:UIControlStateNormal];
     [self performSelectorInBackground:@selector(resolveDownloadThread) withObject:nil];
 }
 
