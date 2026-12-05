@@ -10,13 +10,14 @@ static UIColor *NPLoginRGB(CGFloat r, CGFloat g, CGFloat b) {
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.title = @"Login";
-    self.view.backgroundColor = NPLoginRGB(27, 30, 33);
+    self.view.backgroundColor = [UIColor whiteColor];
     self.navigationController.navigationBar.barStyle = UIBarStyleBlack;
+    self.navigationController.navigationBar.tintColor = [UIColor blackColor];
 
     UILabel *title = [[UILabel alloc] initWithFrame:CGRectMake(18, 24, self.view.bounds.size.width - 36, 30)];
     title.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     title.backgroundColor = [UIColor clearColor];
-    title.textColor = [UIColor whiteColor];
+    title.textColor = [UIColor blackColor];
     title.font = [UIFont boldSystemFontOfSize:20.0];
     title.text = @"Sign in with yt2009";
     [self.view addSubview:title];
@@ -25,7 +26,7 @@ static UIColor *NPLoginRGB(CGFloat r, CGFloat g, CGFloat b) {
     _instructions = [[UILabel alloc] initWithFrame:CGRectMake(18, 65, self.view.bounds.size.width - 36, 94)];
     _instructions.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     _instructions.backgroundColor = [UIColor clearColor];
-    _instructions.textColor = NPLoginRGB(191, 194, 197);
+    _instructions.textColor = NPLoginRGB(85, 85, 85);
     _instructions.font = [UIFont systemFontOfSize:14.0];
     _instructions.numberOfLines = 5;
     _instructions.text = @"This login uses the yt2009 device authorization flow. Start below, then open the authorization page on a computer or another phone.";
@@ -40,7 +41,7 @@ static UIColor *NPLoginRGB(CGFloat r, CGFloat g, CGFloat b) {
 
     _codeLabel = [[UILabel alloc] initWithFrame:CGRectMake(18, 231, self.view.bounds.size.width - 36, 55)];
     _codeLabel.autoresizingMask = UIViewAutoresizingFlexibleWidth;
-    _codeLabel.backgroundColor = NPLoginRGB(20, 22, 24);
+    _codeLabel.backgroundColor = NPLoginRGB(242, 242, 242);
     _codeLabel.textColor = NPLoginRGB(52, 184, 224);
     _codeLabel.font = [UIFont boldSystemFontOfSize:22.0];
     _codeLabel.textAlignment = UITextAlignmentCenter;
@@ -63,7 +64,7 @@ static UIColor *NPLoginRGB(CGFloat r, CGFloat g, CGFloat b) {
     _checkButton.hidden = YES;
     [self.view addSubview:_checkButton];
 
-    _activity = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleWhite];
+    _activity = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleGray];
     _activity.center = CGPointMake(self.view.bounds.size.width / 2.0, 420);
     _activity.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleRightMargin;
     _activity.hidden = YES;
@@ -72,7 +73,7 @@ static UIColor *NPLoginRGB(CGFloat r, CGFloat g, CGFloat b) {
     UILabel *warning = [[UILabel alloc] initWithFrame:CGRectMake(18, 410, self.view.bounds.size.width - 36, 65)];
     warning.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     warning.backgroundColor = [UIColor clearColor];
-    warning.textColor = NPLoginRGB(133, 137, 141);
+    warning.textColor = NPLoginRGB(115, 115, 115);
     warning.font = [UIFont systemFontOfSize:11.0];
     warning.numberOfLines = 3;
     warning.text = @"Only authorize on an instance you trust. The selected yt2009 server receives the account session token.";
