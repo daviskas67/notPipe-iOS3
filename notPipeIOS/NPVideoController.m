@@ -34,22 +34,28 @@ static NSString *NPVideoURL(NSString *videoID) {
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.view.backgroundColor = [UIColor blackColor];
-    _player.view.frame = self.view.bounds;
-    _player.view.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-    [self.view addSubview:_player.view];
+    SEL viewSelector = NSSelectorFromString(@"view");
+    if ([_player respondsToSelector:viewSelector]) {
+        UIView *movieView = (UIView *)[_player performSelector:viewSelector];
+        movieView.frame = self.view.bounds;
+        movieView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        [self.view addSubview:movieView];
+
+        _closeButton = [UIButton buttonWithType:UIButtonTypeCustom];
+        _closeButton.frame = CGRectMake(10, 24, 62, 32);
+        _closeButton.backgroundColor = [UIColor colorWithWhite:0 alpha:0.55];
+        [_closeButton setTitle:@"Done" forState:UIControlStateNormal];
+        [_closeButton setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
+        _closeButton.titleLabel.font = [UIFont boldSystemFontOfSize:13.0];
+        [_closeButton addTarget:self action:@selector(closeTapped) forControlEvents:UIControlEventTouchUpInside];
+        [self.view addSubview:_closeButton];
+    } else {
+        [_player setMovieControlMode:MPMovieControlModeDefault];
+    }
 
     [[NSNotificationCenter defaultCenter] addObserver:self
         selector:@selector(moviePlaybackDidFinish:)
         name:MPMoviePlayerPlaybackDidFinishNotification object:_player];
-
-    _closeButton = [UIButton buttonWithType:UIButtonTypeCustom];
-    _closeButton.frame = CGRectMake(10, 24, 62, 32);
-    _closeButton.backgroundColor = [UIColor colorWithWhite:0 alpha:0.55];
-    [_closeButton setTitle:@"Done" forState:UIControlStateNormal];
-    [_closeButton setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
-    _closeButton.titleLabel.font = [UIFont boldSystemFontOfSize:13.0];
-    [_closeButton addTarget:self action:@selector(closeTapped) forControlEvents:UIControlEventTouchUpInside];
-    [self.view addSubview:_closeButton];
 }
 
 - (void)viewDidAppear:(BOOL)animated {
