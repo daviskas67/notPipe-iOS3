@@ -21,7 +21,7 @@
     BOOL _subscribed;
     NSString *_pendingQuality;
     NSString *_pendingCodec;
-    MPMoviePlayerController *_movieController;
+    UIViewController *_playbackController;
     NSURLConnection *_downloadConnection;
     NSFileHandle *_downloadFileHandle;
     NSString *_downloadPath;
