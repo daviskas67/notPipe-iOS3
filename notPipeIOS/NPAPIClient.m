@@ -178,7 +178,7 @@ static NSDictionary *NPVideoFromRaw(NSDictionary *raw, NSString *provider, NSStr
         thumb = NPParseOnBase(base, thumb);
         channel = NPFirstString(raw, [NSArray arrayWithObjects:@"author", nil]);
         channelID = NPFirstString(raw, [NSArray arrayWithObjects:@"authorId", nil]);
-        channelThumb = NPParseOnBase(base, NPThumbFromArray([raw objectForKey:@"authorThumbnails"], 2));
+        channelThumb = NPParseOnBase([base stringByAppendingString:@"/ggpht"], NPThumbFromArray([raw objectForKey:@"authorThumbnails"], 2));
         duration = NPFormatDuration([raw objectForKey:@"lengthSeconds"]);
         views = NPFormatViews([raw objectForKey:@"viewCount"]);
         published = NPDateText([raw objectForKey:@"published"]);
@@ -604,7 +604,7 @@ static NSArray *NPParseYt2009VideoCells(NSString *html, NSString *base) {
 
         if ([type isEqualToString:@"invidious"]) {
             NSString *thumb = NPParseOnBase(base, NPThumbFromArray([object objectForKey:@"videoThumbnails"], 4));
-            NSString *avatar = NPParseOnBase(base, NPThumbFromArray([object objectForKey:@"authorThumbnails"], 2));
+            NSString *avatar = NPParseOnBase([base stringByAppendingString:@"/ggpht"], NPThumbFromArray([object objectForKey:@"authorThumbnails"], 2));
             [detail setObject:NPFirstString(object, [NSArray arrayWithObject:@"title"]) ?: @"" forKey:@"title"];
             [detail setObject:NPFirstString(object, [NSArray arrayWithObjects:@"author", nil]) ?: @"" forKey:@"author"];
             [detail setObject:NPFirstString(object, [NSArray arrayWithObjects:@"authorId", nil]) ?: @"" forKey:@"channelID"];
@@ -721,7 +721,6 @@ static NSArray *NPParseYt2009VideoCells(NSString *html, NSString *base) {
         NSDictionary *p = [providers objectAtIndex:i];
         NSString *type = [p objectForKey:@"type"];
         NSString *base = [p objectForKey:@"base"];
-        NSString *proxy = [p objectForKey:@"proxy"];
         NSString *url = nil;
         if ([type isEqualToString:@"invidious"]) url = NPBaseURL(base, [NSString stringWithFormat:@"/api/v1/comments/%@", NPEncode(videoID)]);
         else if ([type isEqualToString:@"piped"]) url = NPBaseURL(base, [NSString stringWithFormat:@"/comments/%@", NPEncode(videoID)]);
@@ -768,8 +767,6 @@ static NSArray *NPParseYt2009VideoCells(NSString *html, NSString *base) {
         NSString *base = [p objectForKey:@"base"];
         NSString *proxy = [p objectForKey:@"proxy"];
         NSString *url = nil;
-        NSString *method = @"GET";
-        NSString *body = nil;
         if ([type isEqualToString:@"invidious"])
             url = NPBaseURL(base, [NSString stringWithFormat:@"/api/v1/channels/%@", NPEncode(channelID)]);
         else if ([type isEqualToString:@"piped"])
@@ -779,27 +776,41 @@ static NSArray *NPParseYt2009VideoCells(NSString *html, NSString *base) {
         else if ([type isEqualToString:@"ytapilegacy"])
             url = NPBaseURL(base, [NSString stringWithFormat:@"/get_author_videos_by_id.php?channel_id=%@", NPEncode(channelID)]);
         else continue;
-        id object = [self jsonFromURL:url method:method body:body headers:nil timeout:30.0];
+
+        id object = [self jsonFromURL:url method:@"GET" body:nil headers:nil timeout:30.0];
         if (![object isKindOfClass:[NSDictionary class]]) continue;
-        NSString *title = NPFirstString(object, [NSArray arrayWithObjects:@"author", @"name", @"title", nil]);
-        NSString *thumb = NPFirstString(object, [NSArray arrayWithObjects:@"authorThumbnails", @"avatarUrl", @"thumbnail", nil]);
-        id authors = [object objectForKey:@"authorThumbnails"];
+        NSDictionary *info = object;
+        id nested = [object objectForKey:@"channel_info"];
+        if ([type isEqualToString:@"ytapilegacy"] && [nested isKindOfClass:[NSDictionary class]])
+            info = nested;
+
+        NSString *title = NPFirstString(info, [NSArray arrayWithObjects:@"author", @"name", @"title", nil]);
+        NSString *thumb = NPFirstString(info, [NSArray arrayWithObjects:@"avatarUrl", @"thumbnail", @"thumbnailUrl", nil]);
+        id authors = [info objectForKey:@"authorThumbnails"];
         if ([authors isKindOfClass:[NSArray class]]) thumb = NPThumbFromArray(authors, 2);
-        if ([type isEqualToString:@"piped"]) {
-            thumb = NPFirstString(object, [NSArray arrayWithObjects:@"avatarUrl", nil]);
-            if (thumb != nil) thumb = NPParseOnBase(proxy, [thumb stringByAppendingString:@"&rewrite=false"]);
-        } else if ([type isEqualToString:@"typetype"] && thumb != nil) thumb = NPProxyURL(base, thumb);
-        else if (thumb != nil) thumb = NPParseOnBase(base, thumb);
-        NSString *banner = NPFirstString(object, [NSArray arrayWithObjects:@"bannerUrl", @"banner", nil]);
+
+        if ([type isEqualToString:@"invidious"] && thumb != nil)
+            thumb = NPParseOnBase([base stringByAppendingString:@"/ggpht"], thumb);
+        else if ([type isEqualToString:@"piped"] && thumb != nil) {
+            thumb = [thumb stringByReplacingOccurrencesOfString:@"-no-rw?host=" withString:@"-no-rj?host="];
+            thumb = NPParseOnBase(proxy, [thumb stringByAppendingString:@"&rewrite=false"]);
+        } else if ([type isEqualToString:@"typetype"] && thumb != nil)
+            thumb = NPProxyURL(base, thumb);
+        else if (thumb != nil)
+            thumb = NPParseOnBase(base, thumb);
+
+        NSString *banner = NPFirstString(info, [NSArray arrayWithObjects:@"bannerUrl", @"banner", nil]);
         if (banner != nil && [type isEqualToString:@"typetype"]) banner = NPProxyURL(base, banner);
         else if (banner != nil) banner = NPParseOnBase(base, banner);
-        NSString *desc = NPHTMLClean(NPFirstString(object, [NSArray arrayWithObjects:@"description", nil]));
-        NSString *subs = NPFormatViews(NPFirstString(object, [NSArray arrayWithObjects:@"subCount", @"subscriberCount", @"subscriber_count", nil]));
+
+        NSString *desc = NPHTMLClean(NPFirstString(info, [NSArray arrayWithObjects:@"description", nil]));
+        NSString *subs = NPFormatViews(NPFirstString(info, [NSArray arrayWithObjects:@"subCount", @"subscriberCount", @"subscriber_count", nil]));
         NSArray *videos = nil;
-        if ([type isEqualToString:@"invidious"]) videos = [self normalizedVideosFromObject:object provider:type base:base proxy:proxy];
-        else if ([type isEqualToString:@"piped"]) videos = [self normalizedVideosFromObject:object provider:type base:base proxy:proxy];
-        else if ([type isEqualToString:@"typetype"]) videos = [self normalizedVideosFromObject:object provider:type base:base proxy:proxy];
-        else videos = [self normalizedVideosFromObject:[object objectForKey:@"videos"] provider:type base:base proxy:proxy];
+        if ([type isEqualToString:@"ytapilegacy"])
+            videos = [self normalizedVideosFromObject:[object objectForKey:@"videos"] provider:type base:base proxy:proxy];
+        else
+            videos = [self normalizedVideosFromObject:object provider:type base:base proxy:proxy];
+
         return [NSDictionary dictionaryWithObjectsAndKeys:
             channelID, @"id", (title == nil ? @"" : title), @"title",
             (thumb == nil ? @"" : thumb), @"thumbnail",
@@ -811,7 +822,6 @@ static NSArray *NPParseYt2009VideoCells(NSString *html, NSString *base) {
     }
     return nil;
 }
-
 - (NSArray *)channelVideosForID:(NSString *)channelID provider:(NSString *)provider instance:(NSString *)instance sort:(NSInteger)sort {
     if ([channelID length] == 0) return [NSArray array];
     NSDictionary *hint = [NSDictionary dictionaryWithObjectsAndKeys:

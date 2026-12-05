@@ -1,7 +1,7 @@
 #import <UIKit/UIKit.h>
 #import <MediaPlayer/MediaPlayer.h>
 
-@interface NPVideoController : UIViewController <UITableViewDataSource, UITableViewDelegate, UIActionSheetDelegate, NSURLConnectionDelegate> {
+@interface NPVideoController : UIViewController <UITableViewDataSource, UITableViewDelegate, UIActionSheetDelegate> {
     NSDictionary *_video;
     NSDictionary *_detail;
     NSArray *_related;
