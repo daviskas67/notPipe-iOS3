@@ -1,0 +1,55 @@
+name: Build notPipe iOS 3 IPA
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - notPipeIOS/**
+      - .github/workflows/build-notpipe-ios3.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Select Xcode 16.4
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '16.4'
+      - name: Install packaging tools
+        run: brew install ldid xz
+      - name: Install Theos
+        shell: bash
+        run: |
+          THEOS_COMMIT="8167f59de02fd32cf45b16bfcb1330dfa5c9974c"
+          mkdir -p "$HOME/theos"
+          git -C "$HOME/theos" init
+          git -C "$HOME/theos" remote add origin https://github.com/theos/theos.git
+          git -C "$HOME/theos" fetch --depth 1 origin "$THEOS_COMMIT"
+          git -C "$HOME/theos" checkout --detach FETCH_HEAD
+          git -C "$HOME/theos" submodule update --init --recursive
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+      - name: Download iPhoneOS 3.1.3 SDK
+        shell: bash
+        run: |
+          mkdir -p "$HOME/theos/sdks"
+          SDK_URL="https://raw.githubusercontent.com/Sn0wCooder/theos-sdks/3111c86f53b021dabee781aec3fb2d9fb8f3f862/iPhoneOS3.1.3.sdk.tbz2"
+          curl --fail --location --retry 3 --retry-delay 2 "$SDK_URL" -o "$RUNNER_TEMP/iPhoneOS3.1.3.sdk.tbz2"
+          tar -xjf "$RUNNER_TEMP/iPhoneOS3.1.3.sdk.tbz2" -C "$HOME/theos/sdks"
+          test -d "$HOME/theos/sdks/iPhoneOS3.1.3.sdk"
+      - name: Build and validate unsigned IPA
+        run: cd notPipeIOS && sh ./build_ipa.sh
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: notPipe-iOS3-ARMv6-ARMv7-unsigned-IPA
+          path: notPipeIOS/notPipe.ipa
+          if-no-files-found: error
+          retention-days: 30
