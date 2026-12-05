@@ -16,7 +16,7 @@
     CGFloat width = self.view.bounds.size.width;
     _scrollView = [[UIScrollView alloc] initWithFrame:CGRectMake(0, 0, width, self.view.bounds.size.height - 52)];
     _scrollView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-    _scrollView.backgroundColor = [UIColor colorWithWhite:0.94 alpha:1.0];
+    _scrollView.backgroundColor = [UIColor whiteColor];
     [self.view addSubview:_scrollView];
 
     CGFloat y = 12.0;
