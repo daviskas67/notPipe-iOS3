@@ -59,7 +59,7 @@ static NSString *NPHomeVideoID(NSString *text) {
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.view.backgroundColor = NPHomeRGB(27, 30, 33);
+    self.view.backgroundColor = [UIColor whiteColor];
     self.navigationController.navigationBar.barStyle = UIBarStyleBlack;
     self.navigationController.navigationBar.tintColor = [UIColor blackColor];
     self.navigationItem.titleView = [self titleView];
@@ -68,10 +68,10 @@ static NSString *NPHomeVideoID(NSString *text) {
 
     CGFloat width = self.view.bounds.size.width;
     CGFloat height = self.view.bounds.size.height;
-    _tableView = [[UITableView alloc] initWithFrame:CGRectMake(0, 0, width, height - 50.0) style:UITableViewStylePlain];
+    _tableView = [[UITableView alloc] initWithFrame:CGRectMake(0, 44.0, width, height - 44.0) style:UITableViewStylePlain];
     _tableView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-    _tableView.backgroundColor = NPHomeRGB(27, 30, 33);
-    _tableView.separatorColor = NPHomeRGB(57, 61, 64);
+    _tableView.backgroundColor = [UIColor whiteColor];
+    _tableView.separatorColor = NPHomeRGB(215, 215, 215);
     _tableView.separatorStyle = UITableViewCellSeparatorStyleSingleLine;
     _tableView.delegate = self;
     _tableView.dataSource = self;
@@ -80,7 +80,7 @@ static NSString *NPHomeVideoID(NSString *text) {
     _messageLabel = [[UILabel alloc] initWithFrame:CGRectMake(18, height * 0.34, width - 36, 76)];
     _messageLabel.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     _messageLabel.backgroundColor = [UIColor clearColor];
-    _messageLabel.textColor = NPHomeRGB(175, 180, 184);
+    _messageLabel.textColor = NPHomeRGB(85, 85, 85);
     _messageLabel.font = [UIFont systemFontOfSize:15.0];
     _messageLabel.textAlignment = UITextAlignmentCenter;
     _messageLabel.numberOfLines = 3;
@@ -100,18 +100,18 @@ static NSString *NPHomeVideoID(NSString *text) {
 
 - (void)buildSearchHeader {
     UIView *header = [[UIView alloc] initWithFrame:CGRectMake(0, 0, self.view.bounds.size.width, 56)];
-    header.backgroundColor = NPHomeRGB(19, 21, 23);
+    header.backgroundColor = [UIColor whiteColor];
     UIView *line = [[UIView alloc] initWithFrame:CGRectMake(0, 54, header.bounds.size.width, 2)];
     line.autoresizingMask = UIViewAutoresizingFlexibleWidth;
-    line.backgroundColor = NPHomeRGB(41, 183, 224);
+    line.backgroundColor = NPHomeRGB(210, 210, 210);
     [header addSubview:line];
     [line release];
 
     _searchField = [[UITextField alloc] initWithFrame:CGRectMake(12, 8, header.bounds.size.width - 86, 38)];
     _searchField.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     _searchField.borderStyle = UITextBorderStyleRoundedRect;
-    _searchField.backgroundColor = NPHomeRGB(36, 39, 42);
-    _searchField.textColor = [UIColor whiteColor];
+    _searchField.backgroundColor = [UIColor whiteColor];
+    _searchField.textColor = [UIColor blackColor];
     _searchField.font = [UIFont systemFontOfSize:16.0];
     _searchField.placeholder = @"Search";
     _searchField.autocorrectionType = UITextAutocorrectionTypeNo;
@@ -124,9 +124,9 @@ static NSString *NPHomeVideoID(NSString *text) {
     search.frame = CGRectMake(header.bounds.size.width - 66, 8, 54, 38);
     search.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin;
     [search setTitle:@"⌕" forState:UIControlStateNormal];
-    [search setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
+    [search setTitleColor:NPHomeRGB(45, 45, 45) forState:UIControlStateNormal];
     search.titleLabel.font = [UIFont boldSystemFontOfSize:26.0];
-    search.backgroundColor = NPHomeRGB(69, 72, 75);
+    search.backgroundColor = NPHomeRGB(230, 230, 230);
     search.layer.cornerRadius = 2.0;
     [search addTarget:self action:@selector(searchTapped) forControlEvents:UIControlEventTouchUpInside];
     [header addSubview:search];
@@ -139,13 +139,12 @@ static NSString *NPHomeVideoID(NSString *text) {
 
 - (void)buildBottomBar {
     CGFloat width = self.view.bounds.size.width;
-    CGFloat height = self.view.bounds.size.height;
-    _bottomBar = [[UIView alloc] initWithFrame:CGRectMake(0, height - 50, width, 50)];
-    _bottomBar.autoresizingMask = UIViewAutoresizingFlexibleTopMargin | UIViewAutoresizingFlexibleWidth;
-    _bottomBar.backgroundColor = NPHomeRGB(14, 16, 18);
-    UIView *line = [[UIView alloc] initWithFrame:CGRectMake(0, 0, width, 2)];
+    _bottomBar = [[UIView alloc] initWithFrame:CGRectMake(0, 0, width, 44)];
+    _bottomBar.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+    _bottomBar.backgroundColor = NPHomeRGB(55, 55, 55);
+    UIView *line = [[UIView alloc] initWithFrame:CGRectMake(0, 43, width, 1)];
     line.autoresizingMask = UIViewAutoresizingFlexibleWidth;
-    line.backgroundColor = NPHomeRGB(48, 181, 220);
+    line.backgroundColor = NPHomeRGB(35, 35, 35);
     [_bottomBar addSubview:line];
     [line release];
 
@@ -154,20 +153,20 @@ static NSString *NPHomeVideoID(NSString *text) {
     NSInteger i;
     for (i = 0; i < 3; i++) {
         UIButton *button = [UIButton buttonWithType:UIButtonTypeCustom];
-        button.frame = CGRectMake(width * i / 3.0, 2, width / 3.0, 48);
+        button.frame = CGRectMake(width * i / 3.0, 0, width / 3.0, 43);
         button.autoresizingMask = UIViewAutoresizingFlexibleWidth;
         button.tag = i;
         UIImageView *icon = [[UIImageView alloc] initWithImage:[UIImage imageNamed:[icons objectAtIndex:i]]];
-        icon.frame = CGRectMake((width / 3.0 - 20.0) / 2.0, 5, 20, 20);
+        icon.frame = CGRectMake((width / 3.0 - 22.0) / 2.0, 2, 22, 22);
         icon.contentMode = UIViewContentModeScaleAspectFit;
         [button addSubview:icon];
         [icon release];
-        UILabel *label = [[UILabel alloc] initWithFrame:CGRectMake(0, 27, width / 3.0, 18)];
+        UILabel *label = [[UILabel alloc] initWithFrame:CGRectMake(0, 24, width / 3.0, 17)];
         label.backgroundColor = [UIColor clearColor];
         label.textAlignment = UITextAlignmentCenter;
         label.text = [titles objectAtIndex:i];
-        label.font = [UIFont boldSystemFontOfSize:10.0];
-        label.textColor = (i == _tabIndex ? NPHomeRGB(50, 184, 224) : NPHomeRGB(173, 176, 179));
+        label.font = [UIFont systemFontOfSize:11.0];
+        label.textColor = [UIColor whiteColor];
         label.tag = 900;
         [button addSubview:label];
         [label release];
@@ -183,11 +182,11 @@ static NSString *NPHomeVideoID(NSString *text) {
     while ((view = [enumerator nextObject]) != nil) {
         if (![view isKindOfClass:[UIButton class]]) continue;
         UILabel *label = (UILabel *)[view viewWithTag:900];
-        label.textColor = (view.tag == _tabIndex ? NPHomeRGB(50, 184, 224) : NPHomeRGB(173, 176, 179));
+        label.textColor = [UIColor whiteColor];
         UIView *marker = (UIView *)[view viewWithTag:901];
         [marker removeFromSuperview];
         if (view.tag == _tabIndex) {
-            marker = [[UIView alloc] initWithFrame:CGRectMake(0, 44, view.bounds.size.width, 4)];
+            marker = [[UIView alloc] initWithFrame:CGRectMake(0, 41, view.bounds.size.width, 2)];
             marker.autoresizingMask = UIViewAutoresizingFlexibleWidth;
             marker.backgroundColor = NPHomeRGB(50, 184, 224);
             marker.tag = 901;
@@ -315,7 +314,7 @@ static NSString *NPHomeVideoID(NSString *text) {
     CGFloat width = _tableView.bounds.size.width;
     CGFloat height = ([_channels count] > 0 ? 108.0 : 64.0);
     UIView *header = [[UIView alloc] initWithFrame:CGRectMake(0, 0, width, height)];
-    header.backgroundColor = NPHomeRGB(27, 30, 33);
+    header.backgroundColor = [UIColor whiteColor];
     if ([_channels count] > 0) {
         UIScrollView *strip = [[UIScrollView alloc] initWithFrame:CGRectMake(0, 0, width, 104)];
         strip.autoresizingMask = UIViewAutoresizingFlexibleWidth;
@@ -528,7 +527,7 @@ static NSString *NPHomeVideoID(NSString *text) {
 }
 
 - (void)openSettings {
-    NPSettingsController *settings = [[NPSettingsController alloc] initWithStyle:UITableViewStyleGrouped];
+    NPSettingsController *settings = [[NPSettingsController alloc] init];
     [self.navigationController pushViewController:settings animated:YES];
     [settings release];
 }

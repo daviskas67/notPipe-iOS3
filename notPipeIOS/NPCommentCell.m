@@ -13,7 +13,7 @@
 
 - (id)initWithStyle:(UITableViewCellStyle)style reuseIdentifier:(NSString *)reuseIdentifier {
     if ((self = [super initWithStyle:style reuseIdentifier:reuseIdentifier])) {
-        self.backgroundColor = [UIColor colorWithRed:27.0/255.0 green:30.0/255.0 blue:33.0/255.0 alpha:1.0];
+        self.backgroundColor = [UIColor whiteColor];
         self.contentView.backgroundColor = self.backgroundColor;
         self.selectionStyle = UITableViewCellSelectionStyleNone;
         _avatar = [[NPAsyncImageView alloc] initWithFrame:CGRectMake(12, 12, 42, 42)];
@@ -23,19 +23,19 @@
 
         _author = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 0, 0)];
         _author.backgroundColor = [UIColor clearColor];
-        _author.textColor = [UIColor whiteColor];
+        _author.textColor = [UIColor blackColor];
         _author.font = [UIFont boldSystemFontOfSize:12.0];
         [self.contentView addSubview:_author];
 
         _date = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 0, 0)];
         _date.backgroundColor = [UIColor clearColor];
-        _date.textColor = [UIColor colorWithWhite:0.58 alpha:1.0];
+        _date.textColor = [UIColor colorWithWhite:0.42 alpha:1.0];
         _date.font = [UIFont systemFontOfSize:10.0];
         [self.contentView addSubview:_date];
 
         _body = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 0, 0)];
         _body.backgroundColor = [UIColor clearColor];
-        _body.textColor = [UIColor colorWithWhite:0.78 alpha:1.0];
+        _body.textColor = [UIColor colorWithWhite:0.18 alpha:1.0];
         _body.font = [UIFont systemFontOfSize:13.0];
         _body.numberOfLines = 0;
         [self.contentView addSubview:_body];

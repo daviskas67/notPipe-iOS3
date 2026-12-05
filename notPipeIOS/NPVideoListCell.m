@@ -5,19 +5,19 @@
 
 + (CGFloat)heightForWidth:(CGFloat)width {
     CGFloat thumbWidth = width - 24.0;
-    return 8.0 + thumbWidth * 0.5625 + 8.0 + 44.0 + 10.0;
+    return 8.0 + thumbWidth * 0.5625 + 5.0 + 44.0 + 10.0;
 }
 
 - (id)initWithStyle:(UITableViewCellStyle)style reuseIdentifier:(NSString *)reuseIdentifier {
     if ((self = [super initWithStyle:style reuseIdentifier:reuseIdentifier])) {
-        self.backgroundColor = [UIColor colorWithRed:0.105 green:0.117 blue:0.125 alpha:1.0];
+        self.backgroundColor = [UIColor whiteColor];
         self.contentView.backgroundColor = self.backgroundColor;
         self.selectionStyle = UITableViewCellSelectionStyleGray;
 
         _thumbnail = [[NPAsyncImageView alloc] initWithFrame:CGRectMake(0, 0, 0, 0)];
         _thumbnail.contentMode = UIViewContentModeScaleAspectFill;
         _thumbnail.clipsToBounds = YES;
-        _thumbnail.backgroundColor = [UIColor colorWithWhite:0.16 alpha:1.0];
+        _thumbnail.backgroundColor = [UIColor colorWithWhite:0.90 alpha:1.0];
         [self.contentView addSubview:_thumbnail];
 
         _durationLabel = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 0, 0)];
@@ -31,26 +31,26 @@
         _channelImage = [[NPAsyncImageView alloc] initWithFrame:CGRectMake(0, 0, 0, 0)];
         _channelImage.contentMode = UIViewContentModeScaleAspectFill;
         _channelImage.clipsToBounds = YES;
-        _channelImage.backgroundColor = [UIColor colorWithWhite:0.22 alpha:1.0];
+        _channelImage.backgroundColor = [UIColor colorWithWhite:0.92 alpha:1.0];
         [self.contentView addSubview:_channelImage];
 
         _titleLabel = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 0, 0)];
         _titleLabel.backgroundColor = [UIColor clearColor];
-        _titleLabel.textColor = [UIColor colorWithWhite:0.94 alpha:1.0];
+        _titleLabel.textColor = [UIColor blackColor];
         _titleLabel.font = [UIFont boldSystemFontOfSize:14.5];
         _titleLabel.numberOfLines = 2;
         [self.contentView addSubview:_titleLabel];
 
         _channelLabel = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 0, 0)];
         _channelLabel.backgroundColor = [UIColor clearColor];
-        _channelLabel.textColor = [UIColor colorWithWhite:0.72 alpha:1.0];
+        _channelLabel.textColor = [UIColor colorWithWhite:0.35 alpha:1.0];
         _channelLabel.font = [UIFont systemFontOfSize:12.0];
         _channelLabel.numberOfLines = 1;
         [self.contentView addSubview:_channelLabel];
 
         _metaLabel = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 0, 0)];
         _metaLabel.backgroundColor = [UIColor clearColor];
-        _metaLabel.textColor = [UIColor colorWithWhite:0.55 alpha:1.0];
+        _metaLabel.textColor = [UIColor colorWithWhite:0.45 alpha:1.0];
         _metaLabel.font = [UIFont systemFontOfSize:10.0];
         _metaLabel.numberOfLines = 1;
         [self.contentView addSubview:_metaLabel];
@@ -68,10 +68,11 @@
     _durationLabel.frame = CGRectMake(width - durationSize.width - 26.0,
         8.0 + thumbHeight - 22.0, durationSize.width + 10.0, 18.0);
     CGFloat infoY = 8.0 + thumbHeight + 8.0;
-    _channelImage.frame = CGRectMake(12.0, infoY, 42.0, 42.0);
-    _titleLabel.frame = CGRectMake(64.0, infoY, width - 76.0, 30.0);
-    _channelLabel.frame = CGRectMake(64.0, infoY + 29.0, width - 76.0, 15.0);
-    _metaLabel.frame = CGRectMake(64.0, infoY + 43.0, width - 76.0, 12.0);
+    _channelImage.frame = CGRectMake(12.0, infoY, 0.0, 0.0);
+    _channelImage.hidden = YES;
+    _titleLabel.frame = CGRectMake(12.0, infoY, width - 24.0, 30.0);
+    _channelLabel.frame = CGRectMake(12.0, infoY + 29.0, width - 24.0, 15.0);
+    _metaLabel.frame = CGRectMake(12.0, infoY + 43.0, width - 24.0, 12.0);
 }
 
 - (void)setVideo:(NSDictionary *)video {

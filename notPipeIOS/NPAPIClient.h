@@ -11,6 +11,7 @@
 }
 + (NPAPIClient *)sharedClient;
 - (BOOL)refreshInstances;
+- (void)setInstancesURL:(NSString *)url;
 - (NSArray *)popularVideos;
 - (NSArray *)searchVideos:(NSString *)query;
 - (NSArray *)searchSuggestions:(NSString *)query;

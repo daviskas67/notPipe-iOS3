@@ -334,7 +334,7 @@ static NSArray *NPParseYt2009VideoCells(NSString *html, NSString *base) {
             _ytapi = [[NSArray alloc] initWithObjects:@"http://45.132.96.44:2823", nil];
         }
         _instancesURL = [[defaults stringForKey:@"np_instances_url"] retain];
-        if (_instancesURL == nil) _instancesURL = [@"http://144.31.189.129/notPipe.json" retain];
+        if (_instancesURL == nil) _instancesURL = [@"http://85.113.51.159/notPipe.json" retain];
         _preferredQuality = [[defaults stringForKey:@"np_quality"] retain];
         if (_preferredQuality == nil) _preferredQuality = [@"360" retain];
     }
@@ -431,18 +431,54 @@ static NSArray *NPParseYt2009VideoCells(NSString *html, NSString *base) {
     return ordered;
 }
 
+- (void)setInstancesURL:(NSString *)url {
+    NSString *clean = [url stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    if ([clean length] == 0) return;
+    [_instancesURL release];
+    _instancesURL = [clean copy];
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    [defaults setObject:_instancesURL forKey:@"np_instances_url"];
+    [defaults synchronize];
+}
+
 - (BOOL)refreshInstances {
-    NSDictionary *object = [self jsonFromURL:_instancesURL method:@"GET" body:nil headers:nil timeout:25.0];
-    if (![object isKindOfClass:[NSDictionary class]]) return NO;
+    NSArray *mirrors = [NSArray arrayWithObjects:
+        @"http://85.113.51.159/notPipe.json",
+        @"http://femboy.email/notPipe.json",
+        @"http://notpipe.dolbaeb.me/notPipe.json",
+        @"http://notpipe2.dolbaeb.me/notPipe.json", nil];
+    NSMutableArray *attempts = [NSMutableArray array];
+    if ([_instancesURL length] > 0) [attempts addObject:_instancesURL];
+    NSUInteger m;
+    for (m = 0; m < [mirrors count]; m++)
+        if (![attempts containsObject:[mirrors objectAtIndex:m]]) [attempts addObject:[mirrors objectAtIndex:m]];
+
+    NSDictionary *object = nil;
+    NSString *workingURL = nil;
+    NSUInteger i;
+    for (i = 0; i < [attempts count]; i++) {
+        NSString *candidate = [attempts objectAtIndex:i];
+        id response = [self jsonFromURL:candidate method:@"GET" body:nil headers:nil timeout:18.0];
+        if (![response isKindOfClass:[NSDictionary class]]) continue;
+        id inv = [response objectForKey:@"invidious"];
+        id yt = [response objectForKey:@"yt2009"];
+        id piped = [response objectForKey:@"piped"];
+        id legacy = [response objectForKey:@"ytapilegacy"];
+        if (![inv isKindOfClass:[NSArray class]] ||
+            ![yt isKindOfClass:[NSArray class]] ||
+            ![piped isKindOfClass:[NSArray class]] ||
+            ![legacy isKindOfClass:[NSArray class]]) continue;
+        object = response;
+        workingURL = candidate;
+        break;
+    }
+    if (object == nil) return NO;
+
     id inv = [object objectForKey:@"invidious"];
     id yt = [object objectForKey:@"yt2009"];
     id piped = [object objectForKey:@"piped"];
     id type = [object objectForKey:@"typetype"];
     id legacy = [object objectForKey:@"ytapilegacy"];
-    if (![inv isKindOfClass:[NSArray class]] ||
-        ![yt isKindOfClass:[NSArray class]] ||
-        ![piped isKindOfClass:[NSArray class]] ||
-        ![legacy isKindOfClass:[NSArray class]]) return NO;
 
     [_invidious release]; _invidious = [inv copy];
     [_yt2009 release]; _yt2009 = [yt copy];
@@ -450,17 +486,20 @@ static NSArray *NPParseYt2009VideoCells(NSString *html, NSString *base) {
     [_ytapi release]; _ytapi = [legacy copy];
     [_typetype release];
     _typetype = ([type isKindOfClass:[NSArray class]] ? [type copy] : [[NSArray alloc] init]);
-
     if ([_ytapi count] == 0) {
         [_ytapi release];
         _ytapi = [[NSArray alloc] initWithObjects:@"http://45.132.96.44:2823", nil];
     }
+    [_instancesURL release];
+    _instancesURL = [workingURL copy];
+
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     [defaults setObject:_invidious forKey:@"np_invidious"];
     [defaults setObject:_yt2009 forKey:@"np_yt2009"];
     [defaults setObject:_piped forKey:@"np_piped"];
     [defaults setObject:_ytapi forKey:@"np_ytapilegacy"];
     [defaults setObject:_typetype forKey:@"np_typetype"];
+    [defaults setObject:_instancesURL forKey:@"np_instances_url"];
     [defaults setObject:[NSDate date] forKey:@"np_last_update"];
     [defaults synchronize];
     return YES;
