@@ -419,8 +419,36 @@ static NSString *NPVideoURL(NSString *videoID) {
         [alert show]; [alert release];
         return;
     }
+    NSURL *movieURL = [NSURL URLWithString:url];
+    if (movieURL == nil) {
+        UIAlertView *alert = [[UIAlertView alloc] initWithTitle:@"Playback failed"
+            message:@"The API returned an invalid video URL."
+            delegate:nil cancelButtonTitle:@"OK" otherButtonTitles:nil];
+        [alert show]; [alert release];
+        return;
+    }
+
     [_playbackController release];
-    _playbackController = [[NPPlaybackViewController alloc] initWithURL:[NSURL URLWithString:url]];
+    _playbackController = nil;
+    [_movieController stop];
+    [_movieController release];
+    _movieController = [[MPMoviePlayerController alloc] initWithContentURL:movieURL];
+
+    /*
+     * iPhone OS 3.0/3.1 only supports the original full-screen player.
+     * Its -play method presents the system movie UI itself. The embedded
+     * player view and UIViewController presentation API arrived in 3.2.
+     */
+    SEL fullscreenSelector = NSSelectorFromString(@"setFullscreen:animated:");
+    if (![_movieController respondsToSelector:fullscreenSelector]) {
+        [_movieController setMovieControlMode:MPMovieControlModeDefault];
+        [_movieController play];
+        return;
+    }
+
+    [_movieController release];
+    _movieController = nil;
+    _playbackController = [[NPPlaybackViewController alloc] initWithURL:movieURL];
     _playbackController.modalTransitionStyle = UIModalTransitionStyleCoverVertical;
     [self presentModalViewController:_playbackController animated:YES];
 }
@@ -666,6 +694,8 @@ static NSString *NPVideoURL(NSString *videoID) {
 
 - (void)dealloc {
     [_playbackController release];
+    [_movieController stop];
+    [_movieController release];
     [_downloadConnection cancel];
     [_downloadConnection release];
     [_downloadFileHandle closeFile];
