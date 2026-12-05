@@ -1,0 +1,9 @@
+Package: io.github.gohoski.notpipe.ios
+Name: notPipe for iOS
+Version: 0.1.0
+Architecture: iphoneos-arm
+Description: Native YouTube client port for legacy 32-bit iOS devices.
+Maintainer: daviskas67
+Author: daviskas67
+Section: Applications
+Depends: firmware (>= 3.0)
