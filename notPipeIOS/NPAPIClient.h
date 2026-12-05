@@ -10,15 +10,27 @@
     NSString *_preferredQuality;
 }
 + (NPAPIClient *)sharedClient;
+- (BOOL)refreshInstances;
 - (NSArray *)popularVideos;
 - (NSArray *)searchVideos:(NSString *)query;
+- (NSArray *)searchSuggestions:(NSString *)query;
+- (NSDictionary *)videoDetailsForItem:(NSDictionary *)item;
 - (NSArray *)relatedVideosForItem:(NSDictionary *)item detail:(NSDictionary **)detailOut;
 - (NSArray *)commentsForItem:(NSDictionary *)item;
-- (NSDictionary *)videoDetailsForItem:(NSDictionary *)item;
+- (NSDictionary *)channelDetailsForID:(NSString *)channelID provider:(NSString *)provider instance:(NSString *)instance;
+- (NSArray *)channelVideosForID:(NSString *)channelID provider:(NSString *)provider instance:(NSString *)instance sort:(NSInteger)sort;
 - (NSString *)streamURLForItem:(NSDictionary *)item quality:(NSString *)quality codec:(NSString *)codec;
-- (NSArray *)channelVideosForID:(NSString *)channelID provider:(NSString *)provider instance:(NSString *)instance;
-- (BOOL)refreshInstances;
-- (NSString *)instanceSummary;
 - (NSString *)preferredQuality;
 - (void)setPreferredQuality:(NSString *)quality;
+- (NSString *)instanceSummary;
+- (BOOL)isLoggedIn;
+- (NSDictionary *)startLogin;
+- (BOOL)checkLoginStatus;
+- (void)logout;
+- (NSArray *)subscriptionsVideos;
+- (NSArray *)historyVideos;
+- (NSArray *)subscribedChannels;
+- (NSDictionary *)profileInfo;
+- (BOOL)rateVideo:(NSString *)videoID rating:(NSInteger)rating;
+- (BOOL)setSubscribed:(BOOL)subscribed channelID:(NSString *)channelID;
 @end

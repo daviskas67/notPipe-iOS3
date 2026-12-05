@@ -1,11 +1,17 @@
 #import <UIKit/UIKit.h>
 
-@interface NPHomeController : UITableViewController <UISearchBarDelegate> {
+@interface NPHomeController : UIViewController <UITableViewDataSource, UITableViewDelegate, UITextFieldDelegate> {
+    UITableView *_tableView;
+    UITextField *_searchField;
+    UIView *_bottomBar;
+    UIView *_searchHeader;
+    UILabel *_messageLabel;
+    UIActivityIndicatorView *_activity;
     NSMutableArray *_items;
-    UISearchBar *_searchBar;
-    NSString *_query;
+    NSArray *_channels;
+    NSDictionary *_profile;
+    NSInteger _tabIndex;
     BOOL _busy;
-    BOOL _fixedItems;
+    BOOL _initialLoaded;
 }
-- (id)initWithItems:(NSArray *)items title:(NSString *)title;
 @end

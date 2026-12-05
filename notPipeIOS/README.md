@@ -1,55 +1,53 @@
-# notPipe for iOS 3 — native Objective-C port
+# notPipe for iOS 3
 
-This is a native iOS rewrite targetting iPhone OS 3.0+ and 32-bit ARMv6/ARMv7 devices. It is built separately from the original Android Gradle project.
+A native Objective-C port of [gohoski/notPipe](https://github.com/gohoski/notPipe), targeting iPhone OS 3.0+ and 32-bit ARMv6/ARMv7 devices.
 
-## Implemented in this initial native port
+This is a native UIKit application, not an Android APK wrapped in a web view. The interface follows the original app's dark palette, cyan accents, three bottom tabs, thumbnail-first video cards, video detail layout, channel pages, and settings sections. Original notPipe artwork and icon resources are included.
 
-- Popular video feed and video search via multiple configured API providers.
-- Invidious, Piped, TypeType and YtAPILegacy search/metadata endpoints.
-- yt2009 stream endpoint selection, as well as legacy MPEG-4 and H.263 endpoint selection where supported by the configured server.
-- Video details, related videos, comments and channel video listing.
-- 360p, 480p, 720p and 1080p quality selection, limited by each API instance and available source streams.
-- Refreshing and saving the upstream instance directory.
-- Native UIKit screens and playback through the iOS system media player.
+## Implemented
 
-## Features not yet ported
+- Home, Subscriptions, and You tabs.
+- Popular feed using the original rotating Hype playlist endpoints.
+- Video search across Invidious, Piped, TypeType, and YtAPILegacy.
+- Original provider-specific response parsing and daily instance-directory refresh.
+- Thumbnail and channel-avatar loading with a small in-memory image cache.
+- Video detail metadata, related videos, comments, and channel navigation.
+- 360p/480p/720p/1080p playback selection where the selected provider supports it.
+- TypeType SABR downloader-job stream resolution.
+- yt2009 legacy stream and MPEG-4 Visual / H.263 conversion URLs.
+- yt2009 device login, subscription feed, subscribed-channel strip, watch history, likes/dislikes, and subscribe/unsubscribe requests.
+- Downloading the resolved stream to the app's Documents directory.
+- Settings for preferred quality, instance refresh, and project information.
 
-This is not yet a feature-for-feature replacement for every part of the Android app. The following Android features still need dedicated iOS implementation and testing:
+## Not yet feature-complete
 
-- Account sign-in and account persistence.
-- Subscription feeds, subscription management and watch history.
-- Likes/dislikes and watch progress reporting.
-- Video download manager, progress UI, storage/cache management.
-- Search suggestions and automatic instance refresh scheduling.
-- Shorts filtering, advanced per-instance management and tablet-specific layout.
-- Full fallback/conversion behavior for every provider and every codec.
+This port is substantially broader than the first test build, but it is not yet a line-for-line feature match for the Android application. Still missing or simplified: full server-list editing and scheduling, live search suggestions, the personalized recommendations feed, Shorts filtering controls, complete channel sorting/pagination and tablet-specific layout, watch-time reporting, robust resume/progress UI for downloads, playlists, and audio-only downloads.
 
-The upstream README also lists playlists and local subscription accounts as TODO items.
+The original Android app has more mature handling of provider failover and playback conversions. The native port retries available providers for data requests, but edge cases still need testing against live instances.
 
-## Build target
+## Compatibility notes
 
-- Minimum OS: iPhone OS 3.0
-- SDK: iPhoneOS 3.1.3
-- Architectures: ARMv6 + ARMv7 (32-bit universal)
-- UI: UIKit
-- Memory management: manual reference counting (no ARC)
-- Package: unsigned IPA
+- Minimum OS target: iPhone OS 3.0.
+- SDK: iPhoneOS 3.1.3.
+- Architectures: ARMv6 + ARMv7.
+- Manual reference counting; no ARC.
+- Package: unsigned IPA.
+- The device's old TLS stack may not connect to every modern HTTPS instance. Prefer reachable HTTP-compatible instances from the notPipe instance directory where available.
 
 ## Build with GitHub Actions
 
-The workflow `.github/workflows/build-notpipe-ios3.yml` builds the `main` branch. It uses the same pinned legacy build setup as the Tap! project: macOS 15, Xcode 16.4, Theos, and the iPhoneOS 3.1.3 SDK. On success it uploads an artifact named `notPipe-iOS3-ARMv6-ARMv7-unsigned-IPA`.
+Push to main or run the Build notPipe iOS 3 IPA workflow manually. It uses Theos and the iPhoneOS 3.1.3 SDK, builds both ARM slices, validates the application bundle, and uploads an unsigned IPA artifact named notPipe-iOS3-ARMv6-ARMv7-unsigned-IPA.
 
 ## Local build
 
-Install Theos, ldid, zip/unzip and the iPhoneOS 3.1.3 SDK. From this directory:
+Install Theos, ldid, zip/unzip and the iPhoneOS 3.1.3 SDK, then run:
 
     export THEOS="$HOME/theos"
+    cd notPipeIOS
     sh ./build_ipa.sh
 
-The build script verifies the IPA archive, app bundle, Info.plist, minimum OS version and both Mach-O architecture slices when lipo is available.
+The build script verifies the IPA archive, app executable, Info.plist, minimum OS version, and both Mach-O architecture slices when lipo is available.
 
 ## Attribution and license
 
-Based on the feature set and API behavior of gohoski/notPipe: https://github.com/gohoski/notPipe
-
-The upstream application is licensed under WTFPL v2. This iOS implementation is a clean Objective-C rewrite; it does not include upstream Android Java source or the separately MIT-licensed NNJSON library. The port contains its own small JSON parser. The upstream project author asks that attribution be included when desired.
+Based on the feature set, user interface, and API behavior of gohoski/notPipe. The original Android project is licensed under WTFPL v2. See [UPSTREAM-LICENSE.txt](UPSTREAM-LICENSE.txt).

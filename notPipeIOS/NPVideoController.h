@@ -1,7 +1,7 @@
 #import <UIKit/UIKit.h>
 #import <MediaPlayer/MediaPlayer.h>
 
-@interface NPVideoController : UIViewController <UITableViewDataSource, UITableViewDelegate, UIActionSheetDelegate> {
+@interface NPVideoController : UIViewController <UITableViewDataSource, UITableViewDelegate, UIActionSheetDelegate, NSURLConnectionDelegate> {
     NSDictionary *_video;
     NSDictionary *_detail;
     NSArray *_related;
@@ -10,14 +10,22 @@
     UIView *_headerView;
     UILabel *_titleLabel;
     UILabel *_metaLabel;
+    UILabel *_channelLabel;
+    UIButton *_playbackLabel;
+    UIButton *_subscribeButton;
     UIButton *_playButton;
-    UIButton *_channelButton;
-    UISegmentedControl *_segments;
+    UIView *_relatedUnderline;
+    UIView *_commentsUnderline;
     BOOL _showComments;
     BOOL _loading;
+    BOOL _subscribed;
     NSString *_pendingQuality;
     NSString *_pendingCodec;
     MPMoviePlayerController *_movieController;
+    NSURLConnection *_downloadConnection;
+    NSFileHandle *_downloadFileHandle;
+    NSString *_downloadPath;
+    BOOL _downloadStarted;
 }
 - (id)initWithVideo:(NSDictionary *)video;
 @end
