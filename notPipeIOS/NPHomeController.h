@@ -2,6 +2,8 @@
 
 @interface NPHomeController : UIViewController <UITableViewDataSource, UITableViewDelegate, UITextFieldDelegate> {
     UITableView *_tableView;
+    UITableView *_suggestionTable;
+    NSArray *_suggestions;
     UITextField *_searchField;
     UIView *_bottomBar;
     UIView *_searchHeader;

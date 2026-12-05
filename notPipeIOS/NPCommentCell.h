@@ -1,7 +1,8 @@
 #import <UIKit/UIKit.h>
+#import "NPAsyncImageView.h"
 
 @interface NPCommentCell : UITableViewCell {
-    UIImageView *_avatar;
+    NPAsyncImageView *_avatar;
     UILabel *_author;
     UILabel *_date;
     UILabel *_body;

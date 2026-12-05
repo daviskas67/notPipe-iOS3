@@ -227,6 +227,7 @@ static NSString *NPHomeVideoID(NSString *text) {
     _tabIndex = tab;
     [self updateBottomBar];
     _busy = NO;
+    [self hideSuggestions];
     if (tab == 0) {
         _tableView.tableHeaderView = _searchHeader;
         if (!force && _initialLoaded) return;
@@ -422,6 +423,7 @@ static NSString *NPHomeVideoID(NSString *text) {
 - (void)searchTapped {
     NSString *query = [[_searchField.text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]] copy];
     if ([query length] == 0) { [query release]; return; }
+    [self hideSuggestions];
     NSString *videoID = NPHomeVideoID(query);
     if ([videoID length] > 0 && ([query rangeOfString:@"http"].location != NSNotFound)) {
         NSDictionary *item = [NSDictionary dictionaryWithObjectsAndKeys:videoID, @"id", @"", @"title", nil];
@@ -459,6 +461,66 @@ static NSString *NPHomeVideoID(NSString *text) {
     [_tableView reloadData];
 }
 
+- (BOOL)textField:(UITextField *)textField shouldChangeCharactersInRange:(NSRange)range replacementString:(NSString *)string {
+    NSString *next = [textField.text stringByReplacingCharactersInRange:range withString:string];
+    if ([next length] >= 3) {
+        [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(delayedSuggestions:) object:nil];
+        [self performSelector:@selector(delayedSuggestions:) withObject:next afterDelay:0.35];
+    } else {
+        [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(delayedSuggestions:) object:nil];
+        [self hideSuggestions];
+    }
+    return YES;
+}
+
+- (void)delayedSuggestions:(NSString *)query {
+    if ([query length] < 3 || ![_searchField.text isEqualToString:query]) return;
+    [self performSelectorInBackground:@selector(suggestionsThread:) withObject:query];
+}
+
+- (void)suggestionsThread:(NSString *)query {
+    NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
+    NSArray *suggestions = [[NPAPIClient sharedClient] searchSuggestions:query];
+    NSDictionary *payload = [NSDictionary dictionaryWithObjectsAndKeys:
+        (suggestions == nil ? [NSArray array] : suggestions), @"items",
+        query, @"query", nil];
+    [self performSelectorOnMainThread:@selector(installSuggestions:) withObject:payload waitUntilDone:NO];
+    [pool drain];
+}
+
+- (void)installSuggestions:(NSDictionary *)payload {
+    NSString *query = [payload objectForKey:@"query"];
+    if (![_searchField.text isEqualToString:query]) return;
+    [_suggestions release];
+    _suggestions = [[payload objectForKey:@"items"] copy];
+    if ([_suggestions count] == 0) {
+        [self hideSuggestions];
+        return;
+    }
+    if (_suggestionTable == nil) {
+        _suggestionTable = [[UITableView alloc] initWithFrame:CGRectZero style:UITableViewStylePlain];
+        _suggestionTable.delegate = self;
+        _suggestionTable.dataSource = self;
+        _suggestionTable.rowHeight = 38.0;
+        _suggestionTable.backgroundColor = NPHomeRGB(20, 22, 24);
+        _suggestionTable.separatorColor = NPHomeRGB(57, 61, 64);
+        _suggestionTable.layer.borderWidth = 1.0;
+        _suggestionTable.layer.borderColor = [NPHomeRGB(50, 184, 224) CGColor];
+        [self.view addSubview:_suggestionTable];
+    }
+    CGFloat width = self.view.bounds.size.width - 24.0;
+    CGFloat height = MIN(4, [_suggestions count]) * 38.0;
+    _suggestionTable.frame = CGRectMake(12, 56, width, height);
+    _suggestionTable.hidden = NO;
+    [self.view bringSubviewToFront:_suggestionTable];
+    [_tableView reloadData];
+    [_suggestionTable reloadData];
+}
+
+- (void)hideSuggestions {
+    _suggestionTable.hidden = YES;
+}
+
 - (BOOL)textFieldShouldReturn:(UITextField *)textField {
     (void)textField;
     [self searchTapped];
@@ -472,16 +534,28 @@ static NSString *NPHomeVideoID(NSString *text) {
 }
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
-    (void)tableView; (void)section;
+    (void)section;
+    if (tableView == _suggestionTable) return [_suggestions count];
     return [_items count];
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath {
     (void)indexPath;
+    if (tableView == _suggestionTable) return 38.0;
     return [NPVideoListCell heightForWidth:tableView.bounds.size.width];
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
+    if (tableView == _suggestionTable) {
+        static NSString *suggestionReuse = @"NPSuggestionCell";
+        UITableViewCell *suggestion = [tableView dequeueReusableCellWithIdentifier:suggestionReuse];
+        if (suggestion == nil) suggestion = [[[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:suggestionReuse] autorelease];
+        suggestion.backgroundColor = NPHomeRGB(20, 22, 24);
+        suggestion.textLabel.textColor = [UIColor whiteColor];
+        suggestion.textLabel.font = [UIFont systemFontOfSize:13.0];
+        suggestion.textLabel.text = [_suggestions objectAtIndex:indexPath.row];
+        return suggestion;
+    }
     static NSString *reuse = @"NPVideoListCell";
     NPVideoListCell *cell = (NPVideoListCell *)[tableView dequeueReusableCellWithIdentifier:reuse];
     if (cell == nil) cell = [[[NPVideoListCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:reuse] autorelease];
@@ -491,6 +565,12 @@ static NSString *NPHomeVideoID(NSString *text) {
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
+    if (tableView == _suggestionTable) {
+        _searchField.text = [_suggestions objectAtIndex:indexPath.row];
+        [self hideSuggestions];
+        [self searchTapped];
+        return;
+    }
     NSDictionary *item = [_items objectAtIndex:indexPath.row];
     NPVideoController *video = [[NPVideoController alloc] initWithVideo:item];
     [self.navigationController pushViewController:video animated:YES];
@@ -506,6 +586,8 @@ static NSString *NPHomeVideoID(NSString *text) {
 
 - (void)dealloc {
     [_tableView release];
+    [_suggestionTable release];
+    [_suggestions release];
     [_searchField release];
     [_bottomBar release];
     [_searchHeader release];

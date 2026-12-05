@@ -1,8 +1,9 @@
 #import <UIKit/UIKit.h>
+#import "NPAsyncImageView.h"
 
 @interface NPVideoListCell : UITableViewCell {
-    UIImageView *_thumbnail;
-    UIImageView *_channelImage;
+    NPAsyncImageView *_thumbnail;
+    NPAsyncImageView *_channelImage;
     UILabel *_durationLabel;
     UILabel *_titleLabel;
     UILabel *_channelLabel;
