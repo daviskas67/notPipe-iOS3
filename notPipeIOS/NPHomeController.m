@@ -251,6 +251,11 @@ static NSString *NPHomeVideoID(NSString *text) {
         BOOL refresh = (last == nil || [[NSDate date] timeIntervalSinceDate:last] > 86400.0);
         if (refresh) [client refreshInstances];
         items = [client popularVideos];
+        if ([items count] == 0) {
+            /* Cached instance data may point at a blocked or dead directory.
+               Refresh through the mirror fallback once before showing an empty feed. */
+            if ([client refreshInstances]) items = [client popularVideos];
+        }
         status = @"No popular videos found. Try searching.";
     } else if (_tabIndex == 1) {
         if ([client isLoggedIn]) {
