@@ -21,19 +21,19 @@
         _avatar.clipsToBounds = YES;
         [self.contentView addSubview:_avatar];
 
-        _author = [[UILabel alloc] initWithFrame:CGRectZero];
+        _author = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 0, 0)];
         _author.backgroundColor = [UIColor clearColor];
         _author.textColor = [UIColor whiteColor];
         _author.font = [UIFont boldSystemFontOfSize:12.0];
         [self.contentView addSubview:_author];
 
-        _date = [[UILabel alloc] initWithFrame:CGRectZero];
+        _date = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 0, 0)];
         _date.backgroundColor = [UIColor clearColor];
         _date.textColor = [UIColor colorWithWhite:0.58 alpha:1.0];
         _date.font = [UIFont systemFontOfSize:10.0];
         [self.contentView addSubview:_date];
 
-        _body = [[UILabel alloc] initWithFrame:CGRectZero];
+        _body = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 0, 0)];
         _body.backgroundColor = [UIColor clearColor];
         _body.textColor = [UIColor colorWithWhite:0.78 alpha:1.0];
         _body.font = [UIFont systemFontOfSize:13.0];

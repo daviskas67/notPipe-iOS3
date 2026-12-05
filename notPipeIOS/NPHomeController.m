@@ -498,7 +498,7 @@ static NSString *NPHomeVideoID(NSString *text) {
         return;
     }
     if (_suggestionTable == nil) {
-        _suggestionTable = [[UITableView alloc] initWithFrame:CGRectZero style:UITableViewStylePlain];
+        _suggestionTable = [[UITableView alloc] initWithFrame:CGRectMake(0, 0, 0, 0) style:UITableViewStylePlain];
         _suggestionTable.delegate = self;
         _suggestionTable.dataSource = self;
         _suggestionTable.rowHeight = 38.0;

@@ -14,13 +14,13 @@
         self.contentView.backgroundColor = self.backgroundColor;
         self.selectionStyle = UITableViewCellSelectionStyleGray;
 
-        _thumbnail = [[NPAsyncImageView alloc] initWithFrame:CGRectZero];
+        _thumbnail = [[NPAsyncImageView alloc] initWithFrame:CGRectMake(0, 0, 0, 0)];
         _thumbnail.contentMode = UIViewContentModeScaleAspectFill;
         _thumbnail.clipsToBounds = YES;
         _thumbnail.backgroundColor = [UIColor colorWithWhite:0.16 alpha:1.0];
         [self.contentView addSubview:_thumbnail];
 
-        _durationLabel = [[UILabel alloc] initWithFrame:CGRectZero];
+        _durationLabel = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 0, 0)];
         _durationLabel.backgroundColor = [UIColor colorWithWhite:0.0 alpha:0.78];
         _durationLabel.textColor = [UIColor whiteColor];
         _durationLabel.font = [UIFont boldSystemFontOfSize:11.0];
@@ -28,27 +28,27 @@
         _durationLabel.text = @"";
         [self.contentView addSubview:_durationLabel];
 
-        _channelImage = [[NPAsyncImageView alloc] initWithFrame:CGRectZero];
+        _channelImage = [[NPAsyncImageView alloc] initWithFrame:CGRectMake(0, 0, 0, 0)];
         _channelImage.contentMode = UIViewContentModeScaleAspectFill;
         _channelImage.clipsToBounds = YES;
         _channelImage.backgroundColor = [UIColor colorWithWhite:0.22 alpha:1.0];
         [self.contentView addSubview:_channelImage];
 
-        _titleLabel = [[UILabel alloc] initWithFrame:CGRectZero];
+        _titleLabel = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 0, 0)];
         _titleLabel.backgroundColor = [UIColor clearColor];
         _titleLabel.textColor = [UIColor colorWithWhite:0.94 alpha:1.0];
         _titleLabel.font = [UIFont boldSystemFontOfSize:14.5];
         _titleLabel.numberOfLines = 2;
         [self.contentView addSubview:_titleLabel];
 
-        _channelLabel = [[UILabel alloc] initWithFrame:CGRectZero];
+        _channelLabel = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 0, 0)];
         _channelLabel.backgroundColor = [UIColor clearColor];
         _channelLabel.textColor = [UIColor colorWithWhite:0.72 alpha:1.0];
         _channelLabel.font = [UIFont systemFontOfSize:12.0];
         _channelLabel.numberOfLines = 1;
         [self.contentView addSubview:_channelLabel];
 
-        _metaLabel = [[UILabel alloc] initWithFrame:CGRectZero];
+        _metaLabel = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 0, 0)];
         _metaLabel.backgroundColor = [UIColor clearColor];
         _metaLabel.textColor = [UIColor colorWithWhite:0.55 alpha:1.0];
         _metaLabel.font = [UIFont systemFontOfSize:10.0];
