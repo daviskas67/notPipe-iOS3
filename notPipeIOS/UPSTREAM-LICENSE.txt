@@ -1,0 +1,8 @@
+This port is based on the feature set and API behavior of gohoski/notPipe.
+
+Upstream repository: https://github.com/gohoski/notPipe
+Upstream application license: DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE, Version 2
+Copyright notice in upstream LICENSE: Copyright (C) 2004 Sam Hocevar
+
+The upstream repository notes that the NNJSON library is separately licensed under MIT.
+This native port uses its own JSON parser and does not include NNJSON.
