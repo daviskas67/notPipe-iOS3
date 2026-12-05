@@ -6,7 +6,9 @@
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.title = @"Settings";
-    self.view.backgroundColor = [UIColor colorWithWhite:0.94 alpha:1.0];
+    self.navigationController.navigationBar.barStyle = UIBarStyleBlack;
+    self.navigationController.navigationBar.tintColor = [UIColor blackColor];
+    self.view.backgroundColor = [UIColor whiteColor];
     _switches = [[NSMutableArray alloc] init];
     _fields = [[NSMutableArray alloc] init];
     _segments = [[NSMutableArray alloc] init];
@@ -52,7 +54,7 @@
     [self addCaption:@"notPipe — YouTube client for legacy Android\ngithub.com/gohoski/notPipe\nt.me/AppDataApps" y:&y];
 
     UIView *footer = [[UIView alloc] initWithFrame:CGRectMake(0, y + 8, width, 54)];
-    footer.backgroundColor = [UIColor colorWithWhite:0.88 alpha:1.0];
+    footer.backgroundColor = [UIColor colorWithWhite:0.92 alpha:1.0];
     UIButton *cancel = [UIButton buttonWithType:UIButtonTypeRoundedRect];
     cancel.frame = CGRectMake(12, 8, (width - 36) / 2, 38);
     [cancel setTitle:@"Cancel" forState:UIControlStateNormal];
