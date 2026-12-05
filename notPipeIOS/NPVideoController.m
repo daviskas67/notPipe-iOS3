@@ -15,6 +15,66 @@ static NSString *NPVideoURL(NSString *videoID) {
     return [NSString stringWithFormat:@"https://www.youtube.com/watch?v=%@", videoID];
 }
 
+@interface NPPlaybackViewController : UIViewController {
+    MPMoviePlayerController *_player;
+    UIButton *_closeButton;
+}
+- (id)initWithURL:(NSURL *)url;
+@end
+
+@implementation NPPlaybackViewController
+
+- (id)initWithURL:(NSURL *)url {
+    if ((self = [super init])) {
+        _player = [[MPMoviePlayerController alloc] initWithContentURL:url];
+    }
+    return self;
+}
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.view.backgroundColor = [UIColor blackColor];
+    _player.view.frame = self.view.bounds;
+    _player.view.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    [self.view addSubview:_player.view];
+
+    [[NSNotificationCenter defaultCenter] addObserver:self
+        selector:@selector(moviePlaybackDidFinish:)
+        name:MPMoviePlayerPlaybackDidFinishNotification object:_player];
+
+    _closeButton = [UIButton buttonWithType:UIButtonTypeCustom];
+    _closeButton.frame = CGRectMake(10, 24, 62, 32);
+    _closeButton.backgroundColor = [UIColor colorWithWhite:0 alpha:0.55];
+    [_closeButton setTitle:@"Done" forState:UIControlStateNormal];
+    [_closeButton setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
+    _closeButton.titleLabel.font = [UIFont boldSystemFontOfSize:13.0];
+    [_closeButton addTarget:self action:@selector(closeTapped) forControlEvents:UIControlEventTouchUpInside];
+    [self.view addSubview:_closeButton];
+}
+
+- (void)viewDidAppear:(BOOL)animated {
+    [super viewDidAppear:animated];
+    [_player play];
+}
+
+- (void)closeTapped {
+    [_player stop];
+    [self dismissModalViewControllerAnimated:YES];
+}
+
+- (void)moviePlaybackDidFinish:(NSNotification *)notification {
+    (void)notification;
+    [self dismissModalViewControllerAnimated:YES];
+}
+
+- (void)dealloc {
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
+    [_player stop];
+    [_player release];
+    [super dealloc];
+}
+@end
+
 @implementation NPVideoController
 
 - (id)initWithVideo:(NSDictionary *)video {
@@ -32,13 +92,14 @@ static NSString *NPVideoURL(NSString *videoID) {
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.title = @"Video";
-    self.view.backgroundColor = NPVideoRGB(27, 30, 33);
+    self.view.backgroundColor = [UIColor whiteColor];
     self.navigationController.navigationBar.barStyle = UIBarStyleBlack;
+    self.navigationController.navigationBar.tintColor = [UIColor blackColor];
 
     _tableView = [[UITableView alloc] initWithFrame:self.view.bounds style:UITableViewStylePlain];
     _tableView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-    _tableView.backgroundColor = NPVideoRGB(27, 30, 33);
-    _tableView.separatorColor = NPVideoRGB(58, 62, 65);
+    _tableView.backgroundColor = [UIColor whiteColor];
+    _tableView.separatorColor = NPVideoRGB(215, 215, 215);
     _tableView.delegate = self;
     _tableView.dataSource = self;
     [self.view addSubview:_tableView];
@@ -50,9 +111,9 @@ static NSString *NPVideoURL(NSString *videoID) {
 - (UIButton *)buttonWithTitle:(NSString *)title frame:(CGRect)frame action:(SEL)action {
     UIButton *button = [UIButton buttonWithType:UIButtonTypeCustom];
     button.frame = frame;
-    button.backgroundColor = NPVideoRGB(70, 74, 77);
+    button.backgroundColor = NPVideoRGB(235, 235, 235);
     [button setTitle:title forState:UIControlStateNormal];
-    [button setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
+    [button setTitleColor:NPVideoRGB(45, 45, 45) forState:UIControlStateNormal];
     button.titleLabel.font = [UIFont systemFontOfSize:12.0];
     button.titleLabel.numberOfLines = 2;
     [button addTarget:self action:action forControlEvents:UIControlEventTouchUpInside];
@@ -64,7 +125,7 @@ static NSString *NPVideoURL(NSString *videoID) {
     CGFloat previewHeight = width * 0.5625;
     CGFloat height = previewHeight + 252.0;
     UIView *header = [[UIView alloc] initWithFrame:CGRectMake(0, 0, width, height)];
-    header.backgroundColor = NPVideoRGB(27, 30, 33);
+    header.backgroundColor = [UIColor whiteColor];
 
     NPAsyncImageView *preview = [[NPAsyncImageView alloc] initWithFrame:CGRectMake(0, 0, width, previewHeight)];
     preview.autoresizingMask = UIViewAutoresizingFlexibleWidth;
@@ -93,7 +154,7 @@ static NSString *NPVideoURL(NSString *videoID) {
     _titleLabel = [[UILabel alloc] initWithFrame:CGRectMake(12, previewHeight + 9, width - 24, 42)];
     _titleLabel.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     _titleLabel.backgroundColor = [UIColor clearColor];
-    _titleLabel.textColor = [UIColor colorWithWhite:0.95 alpha:1.0];
+    _titleLabel.textColor = [UIColor blackColor];
     _titleLabel.font = [UIFont boldSystemFontOfSize:15.0];
     _titleLabel.numberOfLines = 2;
     _titleLabel.text = [_video objectForKey:@"title"];
@@ -102,13 +163,13 @@ static NSString *NPVideoURL(NSString *videoID) {
     _metaLabel = [[UILabel alloc] initWithFrame:CGRectMake(12, previewHeight + 52, width - 24, 18)];
     _metaLabel.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     _metaLabel.backgroundColor = [UIColor clearColor];
-    _metaLabel.textColor = NPVideoRGB(164, 169, 173);
+    _metaLabel.textColor = NPVideoRGB(105, 105, 105);
     _metaLabel.font = [UIFont systemFontOfSize:11.0];
     [header addSubview:_metaLabel];
 
     UIView *channelRow = [[UIView alloc] initWithFrame:CGRectMake(0, previewHeight + 76, width, 56)];
     channelRow.autoresizingMask = UIViewAutoresizingFlexibleWidth;
-    channelRow.backgroundColor = NPVideoRGB(31, 34, 37);
+    channelRow.backgroundColor = NPVideoRGB(247, 247, 247);
     NPAsyncImageView *channelImage = [[NPAsyncImageView alloc] initWithFrame:CGRectMake(12, 8, 40, 40)];
     channelImage.contentMode = UIViewContentModeScaleAspectFill;
     channelImage.clipsToBounds = YES;
@@ -119,7 +180,7 @@ static NSString *NPVideoURL(NSString *videoID) {
     _channelLabel = [[UILabel alloc] initWithFrame:CGRectMake(62, 8, width - 174, 40)];
     _channelLabel.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     _channelLabel.backgroundColor = [UIColor clearColor];
-    _channelLabel.textColor = [UIColor whiteColor];
+    _channelLabel.textColor = [UIColor blackColor];
     _channelLabel.font = [UIFont boldSystemFontOfSize:13.0];
     _channelLabel.numberOfLines = 2;
     _channelLabel.text = [_video objectForKey:@"channel"];
@@ -157,7 +218,7 @@ static NSString *NPVideoURL(NSString *videoID) {
     _playbackLabel.frame = CGRectMake(12, previewHeight + 183, width - 24, 24);
     _playbackLabel.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     _playbackLabel.backgroundColor = [UIColor clearColor];
-    [_playbackLabel setTitleColor:NPVideoRGB(172, 177, 181) forState:UIControlStateNormal];
+    [_playbackLabel setTitleColor:NPVideoRGB(85, 85, 85) forState:UIControlStateNormal];
     _playbackLabel.titleLabel.font = [UIFont systemFontOfSize:12.0];
     _playbackLabel.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeft;
     [_playbackLabel setTitle:@"Playback via loading…  ›" forState:UIControlStateNormal];
@@ -166,14 +227,14 @@ static NSString *NPVideoURL(NSString *videoID) {
 
     UIView *tabs = [[UIView alloc] initWithFrame:CGRectMake(0, previewHeight + 210, width, 42)];
     tabs.autoresizingMask = UIViewAutoresizingFlexibleWidth;
-    tabs.backgroundColor = NPVideoRGB(27, 30, 33);
+    tabs.backgroundColor = [UIColor whiteColor];
     UIButton *related = [UIButton buttonWithType:UIButtonTypeCustom];
     related.frame = CGRectMake(0, 0, width / 2.0, 40);
     related.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     related.tag = 0;
     [related setTitle:@"RELATED" forState:UIControlStateNormal];
     related.titleLabel.font = [UIFont boldSystemFontOfSize:13.0];
-    [related setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
+    [related setTitleColor:NPVideoRGB(45, 45, 45) forState:UIControlStateNormal];
     [related addTarget:self action:@selector(segmentTapped:) forControlEvents:UIControlEventTouchUpInside];
     [tabs addSubview:related];
 
@@ -183,7 +244,7 @@ static NSString *NPVideoURL(NSString *videoID) {
     comments.tag = 1;
     [comments setTitle:@"COMMENTS" forState:UIControlStateNormal];
     comments.titleLabel.font = [UIFont boldSystemFontOfSize:13.0];
-    [comments setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
+    [comments setTitleColor:NPVideoRGB(45, 45, 45) forState:UIControlStateNormal];
     [comments addTarget:self action:@selector(segmentTapped:) forControlEvents:UIControlEventTouchUpInside];
     [tabs addSubview:comments];
 
@@ -352,10 +413,10 @@ static NSString *NPVideoURL(NSString *videoID) {
         [alert show]; [alert release];
         return;
     }
-    [_movieController stop];
-    [_movieController release];
-    _movieController = [[MPMoviePlayerController alloc] initWithContentURL:[NSURL URLWithString:url]];
-    [_movieController play];
+    [_playbackController release];
+    _playbackController = [[NPPlaybackViewController alloc] initWithURL:[NSURL URLWithString:url]];
+    _playbackController.modalTransitionStyle = UIModalTransitionStyleCoverVertical;
+    [self presentModalViewController:_playbackController animated:YES];
 }
 
 - (void)openChannel {
@@ -598,8 +659,7 @@ static NSString *NPVideoURL(NSString *videoID) {
 }
 
 - (void)dealloc {
-    [_movieController stop];
-    [_movieController release];
+    [_playbackController release];
     [_downloadConnection cancel];
     [_downloadConnection release];
     [_downloadFileHandle closeFile];
